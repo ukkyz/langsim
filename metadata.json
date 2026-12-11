@@ -1,0 +1,6 @@
+{
+  "name": "LangChain Unified SDLC Governance & Delegated Coding Simulator",
+  "description": "Interactive enterprise SDLC compliance and delegated multi-agent coding simulator modeled on LangChain, LangGraph HITL interrupts, DeepAgents, and LangSmith telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
