@@ -1,0 +1,134 @@
+name: Change Request (CR)
+description: >-
+  Enterprise SDLC Change Request — required for every feature, bug fix, security,
+  dependency, or infra change (Gate G0). Policy: docs/sdlc/WORKFLOW.md
+title: "[CR-YYYYMMDD-NNN] "
+labels: ["change-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Gate G0 — Intake & Risk Classification.**
+        Rubric: `docs/sdlc/RISK_CLASSIFICATION.md`
+        Template reference: `docs/sdlc/CHANGE_REQUEST_TEMPLATE.md`
+        Tier floors: security/auth/SSRF/secret changes are **HIGH** regardless of trigger count.
+
+  - type: input
+    id: cr-id
+    attributes:
+      label: CR ID
+      description: "Convention: CR-YYYYMMDD-NNN (e.g. CR-20261211-001)"
+      placeholder: "CR-20261211-001"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: cr-type
+    attributes:
+      label: Change type
+      options:
+        - feature
+        - bugfix
+        - security
+        - refactor
+        - docs
+        - dependency
+        - infra
+    validations:
+      required: true
+
+  - type: textarea
+    id: intent
+    attributes:
+      label: Intent (what is being requested and why)
+      description: Faithful statement of the human sponsor's request — this becomes the provenance baseline.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: triggers
+    attributes:
+      label: Risk triggers (check all that apply — rubric T1–T4)
+      options:
+        - label: "T1 — Touches PII / regulated data"
+        - label: "T2 — Modifies auth / access control (incl. SSRF guard, secrets, session)"
+        - label: "T3 — Introduces external integration (outbound calls, webhooks, proxy targets)"
+        - label: "T4 — Alters core infrastructure / schema / build pipeline / major deps"
+
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Proposed risk tier
+      description: Tier floors override trigger counts (security/auth = HIGH+).
+      options:
+        - LOW (0 triggers — fast-track eligible)
+        - MEDIUM (1 trigger)
+        - HIGH (2 triggers, or security/auth floor)
+        - CRITICAL (3+ triggers / platform change)
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-in
+    attributes:
+      label: In scope (files / behaviors)
+      placeholder: |
+        server.ts — harden isPrivateOrLoopbackHost() against bracketed IPv6
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-out
+    attributes:
+      label: Out of scope (explicitly NOT touched — ScopeGuard boundary)
+      placeholder: |
+        No changes to /api/ai/reason request caps; no dependency bumps
+
+  - type: dropdown
+    id: adr
+    attributes:
+      label: G1 — Architecture review
+      description: Required for tier >= MEDIUM or server/auth/API/dependency-major changes.
+      options:
+        - Not required (LOW fast-track)
+        - ADR will be linked when written
+        - Waived (rationale to be recorded in this issue)
+    validations:
+      required: true
+
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Rollback plan
+      placeholder: "Revert commit (default) / feature flag / n/a — docs only"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: ai
+    attributes:
+      label: AI involvement
+      options:
+        - label: "AI coding assistant is authoring this change (provenance attestation required in the PR — docs/sdlc/AI_PROVENANCE.md)"
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification evidence (G2 — paste real output as gates complete)
+      description: "Real command output only. Never fabricate. Gate matrix: docs/sdlc/WORKFLOW.md §3."
+      render: shell
+      placeholder: |
+        $ npm run lint
+        (clean — 0 errors)
+
+  - type: textarea
+    id: approvals
+    attributes:
+      label: Approvals (G3/G4 — filled by humans only; AI may never fill this)
+      description: Reviewer name, decision, date; release SHA when merged.
+
+  - type: textarea
+    id: lessons
+    attributes:
+      label: Lessons / follow-up CRs
+      description: Append-only. Mis-classifications, scope drift, and discovered findings are recorded here.
