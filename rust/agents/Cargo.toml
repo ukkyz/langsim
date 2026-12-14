@@ -1,0 +1,11 @@
+[package]
+name = "langsim-agents"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+langsim-engine = { path = "../engine" }
+rig = "=0.47.2"
+rig-memory = { version = "=0.47.2", features = ["fs"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

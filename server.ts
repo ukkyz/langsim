@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { Request, Response } from 'express';
+import { createServer } from 'http';
 import fs from 'fs';
 import net from 'net';
 import path from 'path';
@@ -70,6 +71,7 @@ function getGeminiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
+  const httpServer = createServer(app);
   app.use(express.json({ limit: '512kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -83,6 +85,43 @@ async function startServer() {
       geminiConfigured: hasGeminiKey,
       defaultModel: 'gemini-4-hydrogen',
     });
+  });
+
+  // Browser code uses same-origin /api/engine URLs. In local development this
+  // server forwards them to Laravel Rust, avoiding browser-side localhost URLs
+  // and cross-origin setup. The Rust host defaults to Laravel's port 8000.
+  app.use('/api/engine', async (req: Request, res: Response) => {
+    let rustOrigin: URL;
+    try {
+      rustOrigin = new URL(process.env.RUST_API_ORIGIN || 'http://127.0.0.1:8000');
+      if (!['http:', 'https:'].includes(rustOrigin.protocol) || rustOrigin.username || rustOrigin.password) {
+        res.status(500).json({ error: 'RUST_API_ORIGIN must be an HTTP(S) origin without credentials.' });
+        return;
+      }
+    } catch {
+      res.status(500).json({ error: 'RUST_API_ORIGIN is not a valid URL.' });
+      return;
+    }
+
+    const upstreamUrl = new URL(req.originalUrl, rustOrigin);
+    const hasBody = !['GET', 'HEAD'].includes(req.method);
+    try {
+      const upstream = await fetch(upstreamUrl, {
+        method: req.method,
+        headers: hasBody ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+        body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
+        // Rig calls can take longer than ordinary local API requests.
+        signal: AbortSignal.timeout(120000),
+      });
+      const contentType = upstream.headers.get('content-type');
+      if (contentType) res.setHeader('Content-Type', contentType);
+      res.status(upstream.status).send(Buffer.from(await upstream.arrayBuffer()));
+    } catch {
+      res.status(503).json({
+        error: 'Laravel Rust API is unavailable. Start the Rust host on port 8000 or set RUST_API_ORIGIN.',
+        code: 'RUST_API_UNAVAILABLE',
+      });
+    }
   });
 
   app.post('/api/ai/reason', async (req: Request, res: Response) => {
@@ -270,7 +309,13 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      // Reuse Express's public listener for Vite's HMR websocket. In middleware
+      // mode Vite otherwise opens a second listener (24678) that is not an app
+      // HTTP endpoint and answers ordinary browser requests with 426 Upgrade Required.
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -287,7 +332,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`LangChain SDLC Simulator server listening on http://0.0.0.0:${PORT}`);
   });
 }

@@ -581,7 +581,7 @@ export function WorkflowGraphPanel(props: InnerGraphProps) {
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
         <div>
           <h2 className="text-xs font-semibold tracking-tight text-slate-100">
-            LangGraph HITL Workflow Topology
+            LangSim Workflow Topology
           </h2>
           <p className="text-[11px] text-slate-400">
             Click any node to inspect state · Pulsing amber indicates interrupt() pause
