@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   FastForward,
   GitGraph,
   Pause,
@@ -16,6 +17,7 @@ import { ExecutionStreamPanel } from './components/ExecutionStreamPanel';
 import { InspectorPanel } from './components/InspectorPanel';
 import { MermaidArchitectureModal } from './components/MermaidArchitectureModal';
 import { WorkflowGraphPanel } from './components/WorkflowGraphPanel';
+import { RustWebPreview } from './components/RustWebPreview';
 import { SCENARIO_PRESETS } from './data/scenarios';
 import { DEFAULT_AI_ENDPOINT_CONFIG } from './engine/aiClient';
 import {
@@ -34,7 +36,7 @@ import {
   ScenarioDefinition,
 } from './types/sdlc';
 
-export default function App() {
+function SimulatorApp() {
   const [selfHealingEnabled, setSelfHealingEnabled] = useState(true);
   const [bundle, setBundle] = useState<EngineBundle>(() =>
     createInitialEngineBundle(getDefaultScenario(), true)
@@ -149,8 +151,11 @@ export default function App() {
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
           <ShieldCheck className="h-5 w-5 text-sky-400" />
           <h1 className="text-sm font-semibold tracking-tight text-slate-100">
-            LangChain Unified SDLC Simulator
+            LangSim Rust Control Room
           </h1>
+          <span className="rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-indigo-300">
+            Rust port
+          </span>
         </div>
 
         <nav className="flex items-center gap-1 overflow-x-auto">
@@ -200,8 +205,15 @@ export default function App() {
             className="flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-500 whitespace-nowrap shrink-0"
           >
             <GitGraph className="h-3.5 w-3.5" />
-            <span>Architecture Chart</span>
+            <span>Rust Stack Map</span>
           </button>
+          <a
+            href="/rust"
+            className="flex items-center gap-1.5 rounded-md border border-orange-400/25 bg-orange-400/[0.08] px-3 py-1.5 text-xs font-medium text-orange-200 hover:bg-orange-400/[0.14] whitespace-nowrap shrink-0"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5" />
+            <span>Rust Web Preview</span>
+          </a>
         </div>
       </header>
 
@@ -364,4 +376,8 @@ export default function App() {
       />
     </div>
   );
+}
+
+export default function App() {
+  return window.location.pathname === '/simulator' ? <SimulatorApp /> : <RustWebPreview />;
 }

@@ -25,51 +25,40 @@ export function MermaidArchitectureModal({
   const [showSource, setShowSource] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const mermaidSource = `flowchart TB
-  subgraph L1["Layer 1: LangChain + Zod Structured Triage"]
-    J["Jira Event / Ticket Intake"] --> N1["Node 1: Scope & Risk Triage<br/>withStructuredOutput(Zod)"]
+  const mermaidSource = `flowchart LR
+  subgraph WEB["Web application"]
+    UI["React + TypeScript control room"] --> LARAVEL["Laravel Rust<br/>Inertia · HTTP · validation"]
   end
 
-  subgraph L2["Layer 2: LangGraph StateGraph + MemorySaver + HITL interrupt()"]
-    N1 --> G1{"HITL Gate 1: App Owner<br/>interrupt()"}
-    G1 -->|"Full Governance"| N2
-    G1 -.->|"Fast-Track (LOW Risk)"| SUB
-    G2{"HITL Gate 2: Architect & InfoSec<br/>interrupt()"} -->|"REQUEST_REMEDIATION"| N2B["Node 2b: Revision Loop"]
-    N2B --> N2
-    G2 -->|"APPROVE / EXCEPTION"| N2C["Node 2c: Commit ADR-0042.md"]
-    SG -->|"Dynamic Scope Escalation"| N2
-    SG -->|"Scope Verified"| G3{"HITL Gate 3: Tech Lead PR<br/>interrupt()"}
-    G3 --> N4
-    G4{"HITL Gate 4: CAB Deploy<br/>interrupt()"} --> ENDNODE["Production Authorized"]
+  subgraph CORE["LangSim Rust engine"]
+    LARAVEL --> ENGINE["Typed workflow state<br/>checkpoints · HITL · audit"]
+    ENGINE --> STORE[("SQLite / PostgreSQL")]
   end
 
-  subgraph L3["Layer 3: DeepAgents + Virtual Filesystem"]
-    N2["Node 2: Parallel SDD Panel<br/>Privacy · Security · Infra"] --> G2
-    N2C --> SUB
-    subgraph SUB["Delegated Coding Assistant Subgraph"]
-      ORCH["Lead Coding Orchestrator<br/>write_todos"] --> EXP["RepoExplorer<br/>AST Scan"]
-      EXP --> CODER["Implementation Coder<br/>Scoped Diff + Tests"]
-      CODER --> VER["Test, Lint & SAST Verifier"]
-      VER -->|"Self-Healing Loop"| CODER
-      VER -.->|"DDL Command"| SHELL{"ShellGate<br/>interrupt(ALLOW_ONCE)"}
-      SHELL --> VER
-      VER --> SG["Dynamic ScopeGuard"]
-    end
-    N4["Node 4: Release Evidence Packager<br/>ServiceNow CHG0094812"] --> G4
+  subgraph AGENTS["Rig agent runtime"]
+    ENGINE --> ROUTER["Role router + skills"]
+    ROUTER --> TRIAGE["Triage agent"]
+    ROUTER --> REVIEW["Parallel review panel<br/>Privacy · Security · Infra"]
+    ROUTER --> CODER["Implementation + verifier"]
+    ROUTER --> RELEASE["Release evidence agent"]
+    ROUTER -. "thread memory" .-> MEMORY[("Rig conversation store")]
+    ROUTER -. "provider API" .-> LLM["OpenAI-compatible / hosted LLM"]
   end
 
-  subgraph L4["Cross-Cutting: LangSmith Telemetry & Sandboxes"]
-    LS1["Nested Trace Spans & Token Metrics"]
-    LS2["LangSmith Sandboxes (tsc, Vitest, Semgrep)"]
-    LS3["Immutable Audit Trace URL -> ServiceNow CR"]
+  subgraph VIS["Bevy visualization runtime"]
+    ENGINE -. "workflow events" .-> GRAPH["2D workflow graph"]
+    ENGINE -. "agent status" .-> OFFICE["3D agent office"]
   end
 
-  VER -.-> LS2
-  N4 -.-> LS3
+  GATES{"Human approval gates"} --> ENGINE
+  ENGINE --> GATES
 
-  classDef activeNode fill:#0C4A6E,stroke:#38BDF8,stroke-width:2px,color:#F8FAFC;
-  classDef gateNode fill:#451A03,stroke:#F59E0B,stroke-width:1.5px,color:#FEF3C7;
-  class G1,G2,G3,G4,SHELL gateNode;
+  classDef rust fill:#172554,stroke:#60A5FA,stroke-width:2px,color:#F8FAFC;
+  classDef agent fill:#1E1B4B,stroke:#818CF8,color:#F8FAFC;
+  classDef gate fill:#451A03,stroke:#F59E0B,stroke-width:2px,color:#FEF3C7;
+  class LARAVEL,ENGINE,STORE rust;
+  class ROUTER,TRIAGE,REVIEW,CODER,RELEASE,MEMORY,LLM agent;
+  class GATES gate;
 `;
 
   useEffect(() => {
@@ -147,7 +136,7 @@ export function MermaidArchitectureModal({
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
           <div>
             <h2 className="text-sm font-semibold text-slate-100">
-              4-Layer LangChain Unified SDLC Architecture (MermaidJS)
+              LangSim Rust Runtime Architecture (Laravel · Rig · Bevy)
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
               Active Node: <span className="font-mono text-sky-300">{currentNode}</span>
